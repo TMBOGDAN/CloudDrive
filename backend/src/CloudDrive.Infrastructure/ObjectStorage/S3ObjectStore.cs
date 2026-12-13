@@ -23,12 +23,14 @@ public sealed class S3ObjectStore : IObjectStore, IDisposable
     private readonly AmazonS3Client client;
     private readonly AmazonS3Client presigner;
     private readonly string bucket;
+    private readonly Protocol publicProtocol;
     public S3ObjectStore(IOptions<StorageOptions> options)
     {
         var o = options.Value;
         bucket = o.Bucket;
         client = Create(o.Endpoint, o);
         presigner = Create(o.PublicEndpoint, o);
+        publicProtocol = new Uri(o.PublicEndpoint).Scheme == Uri.UriSchemeHttps ? Protocol.HTTPS : Protocol.HTTP;
     }
     private static AmazonS3Client Create(string endpoint, StorageOptions o) => new(o.AccessKey, o.SecretKey,
         new AmazonS3Config { ServiceURL = endpoint, ForcePathStyle = true, AuthenticationRegion = "us-east-1", MaxErrorRetry = 0 });
@@ -38,7 +40,7 @@ public sealed class S3ObjectStore : IObjectStore, IDisposable
         presigner.GetPreSignedURLAsync(new GetPreSignedUrlRequest
         {
             BucketName = bucket, Key = key, UploadId = uploadId, PartNumber = number,
-            Verb = HttpVerb.PUT, Expires = DateTime.UtcNow.AddMinutes(5)
+            Verb = HttpVerb.PUT, Protocol = publicProtocol, Expires = DateTime.UtcNow.AddMinutes(5)
         });
     public async Task<IReadOnlyList<PartReceipt>> PartsAsync(string key, string uploadId, CancellationToken ct)
     {

@@ -1,0 +1,12 @@
+FROM golang:1-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f AS build
+ARG MC_COMMIT=77f82e18b5401a65958f1619df6ebb994634bd88
+WORKDIR /src
+RUN git init && git remote add origin https://github.com/minio/mc.git && git fetch --depth 1 origin ${MC_COMMIT} && git checkout FETCH_HEAD
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/mc .
+FROM alpine:3.23@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+RUN apk add --no-cache ca-certificates
+COPY --from=build /out/mc /usr/local/bin/mc
+COPY --from=build /src/LICENSE /licenses/MC-LICENSE
+COPY infrastructure/minio/init.sh /init.sh
+COPY infrastructure/minio/policy.json /policy.json
+ENTRYPOINT ["/bin/sh", "/init.sh"]

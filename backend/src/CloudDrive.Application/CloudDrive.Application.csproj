@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><ProjectReference Include="../CloudDrive.Domain/CloudDrive.Domain.csproj" /></ItemGroup>
+</Project>

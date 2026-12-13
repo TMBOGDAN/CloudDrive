@@ -1,0 +1,7 @@
+export function bytes(value: number | null | undefined) {
+  if (value == null) return '—'
+  if (value === 0) return '0 B'
+  const unit = Math.min(4, Math.floor(Math.log(value) / Math.log(1024)))
+  return `${(value / 1024 ** unit).toFixed(unit ? 1 : 0)} ${['B', 'KiB', 'MiB', 'GiB', 'TiB'][unit]}`
+}
+export const date = (value: string) => new Date(value).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })

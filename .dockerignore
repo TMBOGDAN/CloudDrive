@@ -1,0 +1,9 @@
+.cache
+.git
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.keys
+.env
+**/TestResults

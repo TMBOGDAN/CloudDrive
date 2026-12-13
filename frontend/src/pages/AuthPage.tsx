@@ -1,0 +1,19 @@
+import { useState } from 'react'
+import { Cloud, ArrowRight, ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router'
+import { authenticate, post } from '../services/http'
+
+export default function AuthPage({ onLogin }: { onLogin(): void }) {
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login')
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [message, setMessage] = useState('')
+  return <div className="auth-shell"><section className="auth-brand"><Link className="brand" to="/"><span className="brand-icon"><Cloud size={25} /></span>CloudDrive</Link><div><span className="eyebrow">A LITTLE SPACE. ENDLESS POSSIBILITIES.</span><h1>Your files.<br />A clearer head.</h1><p>A calm, secure home for your work, your ideas,<br />and everything worth keeping.</p><div className="auth-art"><div className="art-folder" /><span className="art-chip">Everything in its place</span><span className="art-dot" /></div></div><small><ShieldCheck size={16} /> Private by design. Yours to organize.</small></section><main className="auth-main"><div className="auth-form"><span className="eyebrow">YOUR PERSONAL WORKSPACE</span><h2>{mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Make room for more' : 'Find your way back'}</h2><p className="muted">{mode === 'login' ? 'Sign in to pick up where you left off.' : mode === 'register' ? 'Create your account and start with 20 GiB of space.' : 'We’ll email you a link to reset your password.'}</p><form onSubmit={async e => { e.preventDefault(); setBusy(true); setError(''); setMessage(''); try { if (mode === 'forgot') { await post('/auth/password/forgot', { email }); setMessage('If that account exists, a recovery email is on its way.') } else { await authenticate(mode, { email, password, displayName: name }); if (mode === 'login') onLogin(); else setMessage('Check your email to verify your account, then sign in.') } } catch (e) { setError((e as Error).message) } finally { setBusy(false) } }}>
+      {mode === 'register' && <label>Full name<input required maxLength={100} value={name} onChange={e => setName(e.target.value)} autoComplete="name" placeholder="Alex Morgan" /></label>}
+      <label>Email address<input required type="email" maxLength={256} value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com" /></label>
+      {mode !== 'forgot' && <label>Password<input required type="password" minLength={mode === 'register' ? 12 : 1} value={password} onChange={e => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} placeholder={mode === 'register' ? 'At least 12 characters' : 'Enter your password'} /></label>}
+      {mode === 'login' && <button className="text-button forgot" type="button" onClick={() => setMode('forgot')}>Forgot password?</button>}
+      {mode === 'register' && <small className="muted">Use 12+ characters with uppercase, lowercase, a number, and a symbol.</small>}
+      {error && <div role="alert" className="error-box">{error}</div>}{message && <div role="status" className="success-box">{message}</div>}
+      <button className="primary wide" disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send recovery link'}<ArrowRight size={17} /></button>
+    </form><p className="auth-switch">{mode === 'login' ? 'New to CloudDrive?' : 'Already have an account?'} <button className="text-button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); setMessage('') }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button></p></div></main></div>
+}

@@ -1,0 +1,13 @@
+.cache/
+**/.keys/
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/*.tsbuildinfo
+**/TestResults/
+.env
+*.user
+*.pfx
+playwright-report/
+test-results/

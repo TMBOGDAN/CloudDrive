@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CloudDrive.Domain/CloudDrive.Domain.csproj" />
+    <Project Path="src/CloudDrive.Application/CloudDrive.Application.csproj" />
+    <Project Path="src/CloudDrive.Infrastructure/CloudDrive.Infrastructure.csproj" />
+    <Project Path="src/CloudDrive.Api/CloudDrive.Api.csproj" />
+    <Project Path="src/CloudDrive.Worker/CloudDrive.Worker.csproj" />
+    <Project Path="src/CloudDrive.Migrator/CloudDrive.Migrator.csproj" />
+  </Folder>
+  <Folder Name="/tests/"><Project Path="tests/CloudDrive.Tests/CloudDrive.Tests.csproj" /></Folder>
+</Solution>
